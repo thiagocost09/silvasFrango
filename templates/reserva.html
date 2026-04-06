@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedidos</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f2f2f2;
+    margin: 0;
+}
+
+.header {
+    background: #ff6600;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.container {
+    padding: 10px;
+    margin-bottom: 100px;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nome {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.preco {
+    color: #555;
+    font-size: 14px;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+}
+
+.btn {
+    width: 35px;
+    height: 35px;
+    font-size: 20px;
+    border: none;
+    background: #ff6600;
+    color: white;
+    border-radius: 8px;
+}
+
+.qtd {
+    width: 40px;
+    text-align: center;
+    margin: 0 5px;
+    font-size: 16px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* 🔥 barra fixa estilo app */
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: #111;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+}
+
+.total {
+    font-size: 18px;
+    color: #00ff88;
+}
+
+.enviar {
+    background: #ff6600;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.sucesso {
+    background: green;
+    color: white;
+    padding: 10px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🍔 Faça seu pedido</div>
+
+{% if request.args.get('sucesso') %}
+<div class="sucesso">✅ Pedido realizado!</div>
+{% endif %}
+
+<form method="POST" id="form">
+
+<div class="container">
+
+<input name="nome" placeholder="Seu nome" required>
+<input name="telefone" placeholder="Seu telefone" required>
+
+{% for item in itens %}
+<div class="card">
+    <div class="item">
+        <div>
+            <div class="nome">{{ item.nome }}</div>
+            <div class="preco">R$ {{ item.preco }}</div>
+        </div>
+
+        <div class="controls">
+            <button type="button" class="btn" onclick="menos('{{ item.nome }}')">-</button>
+            <input class="qtd" id="qtd_{{ item.nome }}" name="quantidade_{{ item.nome }}" value="0">
+            <button type="button" class="btn" onclick="mais('{{ item.nome }}')">+</button>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+</div>
+
+<div class="footer">
+    <div class="total">R$ <span id="total">0.00</span></div>
+    <button class="enviar">Finalizar</button>
+</div>
+
+</form>
+
+<script>
+let precos = {
+{% for item in itens %}
+"{{ item.nome }}": {{ item.preco }},
+{% endfor %}
+};
+
+function mais(nome) {
+    let el = document.getElementById('qtd_' + nome);
+    el.value = parseInt(el.value || 0) + 1;
+    atualizar();
+}
+
+function menos(nome) {
+    let el = document.getElementById('qtd_' + nome);
+    el.value = Math.max(0, parseInt(el.value || 0) - 1);
+    atualizar();
+}
+
+function atualizar() {
+    let total = 0;
+
+    for (let nome in precos) {
+        let qtd = parseFloat(document.getElementById('qtd_' + nome).value) || 0;
+        total += qtd * precos[nome];
+    }
+
+    document.getElementById('total').innerText = total.toFixed(2);
+}
+
+document.querySelectorAll('.qtd').forEach(el => {
+    el.addEventListener('input', atualizar);
+});
+</script>
+
+</body>
+</html>

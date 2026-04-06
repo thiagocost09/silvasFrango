@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin</title>
+
+<style>
+body { background:#111; color:white; font-family: Arial; }
+
+.card {
+    background:#1e1e1e;
+    margin:10px;
+    padding:15px;
+    border-radius:10px;
+}
+
+.total { color:#00ff88; font-size:20px; }
+</style>
+</head>
+
+<body>
+
+<h2>🔥 PEDIDOS AO VIVO</h2>
+
+<a href="/novo_item">➕ Novo Produto</a>
+
+<div id="pedidos"></div>
+
+<audio id="som" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+<script>
+let ultimo = 0;
+
+async function carregar() {
+    let res = await fetch('/api/pedidos');
+    let dados = await res.json();
+
+    let html = '';
+
+    dados.forEach(p => {
+        if (p.id > ultimo) {
+            document.getElementById('som').play();
+            ultimo = p.id;
+        }
+
+        html += `
+        <div class="card">
+            <b>${p.nome}</b><br>
+            📞 ${p.telefone}<br>
+            🍔 ${p.pedido}<br>
+            <div class="total">R$ ${p.total.toFixed(2)}</div>
+            ⏰ ${p.hora}
+        </div>`;
+    });
+
+    document.getElementById('pedidos').innerHTML = html;
+}
+
+setInterval(carregar, 3000);
+carregar();
+</script>
+
+</body>
+</html>
